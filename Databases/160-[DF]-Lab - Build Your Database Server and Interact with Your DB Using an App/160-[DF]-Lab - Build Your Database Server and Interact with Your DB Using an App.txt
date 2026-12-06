@@ -1,0 +1,259 @@
+Build Your DB Server and Interact With Your DB Using an App
+This lab is designed to reinforce the concept of leveraging an AWS-managed database instance for solving relational database needs.
+
+Amazon Relational Database Service (Amazon RDS) makes it easy to set up, operate, and scale a relational database in the cloud. It provides cost-efficient and resizable capacity while managing time-consuming database administration tasks, which allows you to focus on your applications and business. Amazon RDS provides you with six familiar database engines to choose from: Amazon Aurora, Oracle, Microsoft SQL Server, PostgreSQL, MySQL and MariaDB.
+
+Objectives
+
+After completing this lab, you can:
+
+Launch an Amazon RDS DB instance with high availability.
+
+Configure the DB instance to permit connections from your web server.
+
+Open a web application and interact with your database.
+
+Duration
+
+This lab takes approximately 45 minutes.
+
+Scenario
+
+You start with the following infrastructure:
+architecture-lab1.png
+
+At the end of the lab, this is the infrastructure:
+architecture-lab2.png
+
+ 
+
+Accessing the AWS Management Console
+At the top right corner of these instructions, choose  Start Lab 
+
+Troubleshooting tip: If you get an "Access Denied" error, close the error box and choose  Start Lab again.
+
+The lab status can be interpreted as follows. 
+
+A red circle next to AWS  at the top left corner of this page indicates the lab has not been started.
+
+A yellow circle next to AWS  at the top left corner of this page indicates the lab is starting.
+
+A green circle next to AWS  at the top left corner of this page indicates the lab is ready.
+
+Please wait for the lab to be ready, before proceeding.
+
+At the top of these instructions, choose the green circle next to AWS 
+
+This will open the AWS Management Console in a new browser tab. The system will automatically log you in.
+
+Tip: If a new browser tab does not open, there will typically be a banner or icon at the top of your browser indicating that your browser is preventing the site from opening pop-up windows. Click on the banner or icon and choose "Allow pop ups."
+
+Arrange the AWS Management Console tab so that it displays along side these instructions. Ideally, you will be able to see both browser tabs at the same time, to make it easier to follow the lab steps.
+
+ Do not change the lab region unless specifically instructed to do so.
+
+ 
+
+Task 1: Create a Security Group for the RDS DB Instance
+In this task, you will create a security group to allow your web server to access your RDS DB instance. The security group will be used when you launch the database instance.
+
+In the AWS Management Console, in the search bar, type VPC and then select VPC.
+
+In the left navigation pane, click Security groups.
+
+Click Create security group and then configure:
+
+Security group name: DB Security Group
+
+Description: Permit access from Web Security Group
+
+VPC: Select Lab VPC from the dropdown
+
+You will now add a rule to the security group to permit inbound database requests. The security group currently has no rules. You will add a rule to permit access from the Web Security Group.
+
+In the Inbound rules section, click Add rule, then configure:
+
+Type: MySQL/Aurora (3306)
+
+Source type: Custom
+
+Source: Type sg in the search field and then select Web Security Group.
+
+This configures the Database security group to permit inbound traffic on port 3306 from any EC2 instance that is associated with the Web Security Group.
+
+Scroll to the bottom of the screen, then click Create security group
+
+You will use this security group when launching the Amazon RDS database.
+
+ 
+
+Task 2: Create a DB Subnet Group
+In this task, you will create a DB subnet group that is used to tell RDS which subnets can be used for the database. Each DB subnet group requires subnets in at least two Availability Zones.
+
+In the AWS Management Console, in the search bar, type RDS and then select Aurora and RDS.
+
+In the left navigation pane, click Subnet groups.
+
+ If the navigation pane is not visible, click the  menu icon in the top-left corner.
+
+Click Create DB Subnet Group then configure:
+
+Name: DB Subnet Group
+
+Description: DB Subnet Group
+
+VPC: Lab VPC
+
+In the Add subnets section, for Availability Zones, choose the first and second Availability Zones from the dropdown.
+
+For Subnets, select the following subnets:
+
+10.0.1.0/24 (Private Subnet 1)
+
+10.0.3.0/24 (Private Subnet 2)
+
+Click Create
+
+This adds Private Subnet 1 (10.0.1.0/24) and Private Subnet 2 (10.0.3.0/24). You will use this DB subnet group when creating the database in the next task.
+
+ 
+
+Task 3: Create an Amazon RDS DB Instance
+In this task, you will configure and launch a Multi-AZ Amazon RDS for MySQL database instance.
+
+Amazon RDS Multi-AZ deployments provide enhanced availability and durability for Database (DB) instances, making them a natural fit for production database workloads. When you provision a Multi-AZ DB instance, Amazon RDS automatically creates a primary DB instance and synchronously replicates the data to a standby instance in a different Availability Zone (AZ).
+
+In the left navigation pane, click Databases.
+
+Click the dropdown arrow on Create database and select Full configuration.
+
+Under Engine options, for Engine type, choose MySQL.
+
+For Templates, choose Dev/Test.
+
+For Availability and durability, choose Multi-AZ DB instance deployment (2 instances).
+
+For Engine version, leave at default .
+
+Under Settings, configure the following:
+
+DB instance identifier: lab-db
+
+Master username: main
+
+Under Credential Settings, for Credentials management, select Self managed, then configure:
+
+Clear the Auto generate a password checkbox if selected.
+
+Master password: lab-password
+
+Confirm master password: lab-password
+
+For Additional credential settings, ensure Password authentication is selected.
+
+Under Instance configuration, configure the following:
+
+Select  Burstable classes (includes t classes).
+
+Select db.t3.medium. 
+
+Under Storage, configure:
+
+For Storage type, select General Purpose SSD (gp3).
+
+For Allocated storage: 20
+
+Under Connectivity, configure:
+
+For Compute resource, select Don't connect to an EC2 compute resource.
+
+Virtual Private Cloud (VPC): Lab VPC
+
+DB subnet group: DB Subnet Group
+
+For Public access, select No.
+
+For VPC security group (firewall), select Choose existing.
+
+For Existing VPC security groups, use X to remove default, then select DB Security Group.
+
+ 
+
+Under Monitoring, uncheck  Enable Enhanced monitoring
+
+Under Performance Insights Uncheck   Enable Performance Insights.
+
+Expand the  Additional configuration section and configure:
+
+Initial database name: lab
+
+Under Backup, uncheck  Enable automated backups.
+
+ This will turn off backups, which is not normally recommended, but will make the database deploy faster for this lab.
+
+Scroll to the bottom of the screen, then click Create database
+
+Your database will now be launched.
+
+Click lab-db (click the link itself).
+
+You will now need to wait approximately 4 minutes for the database to be available. The deployment process is deploying a database in two different Availability zones.
+
+ Note: If you are prompted with the Suggested add-ons for lab-db window, choose Close
+
+ While you are waiting, you might want to review the Amazon RDS FAQs or grab a cup of coffee.
+
+Wait until the Status changes to Modifying or Available.
+
+Click on lab-db to view its details. Scroll down to the Connectivity & security tab and copy the Endpoint field.
+
+Alternatively, you can choose View connection details at the top of the page to see the endpoint.
+
+It will look similar to: lab-db.cggq8lhnxvnv.us-west-2.rds.amazonaws.com
+
+Paste the Endpoint value into a text editor. You will use it later in the lab.
+
+ 
+
+Task 4: Interact with Your Database
+In this task, you will open a web application running on your web server and configure it to use the database.
+
+Copy the WebServer IP address by selecting i AWS Details above these instructions you are currently reading.
+
+Open a new web browser tab, paste the WebServer IP address and press Enter.
+
+The web application will be displayed, showing information about the EC2 instance.
+
+At the top of the web application page, click the RDS link.
+
+A picture displaying the web application interface
+
+Figure: A picture displaying the web application interface.
+
+ 
+
+You will now configure the application to connect to your database.
+
+Configure the following settings:
+
+Endpoint: Paste the Endpoint you copied to a text editor earlier
+
+Database: lab
+
+Username: main
+
+Password: lab-password
+
+Click Submit
+
+A message will appear explaining that the application is running a command to copy information to the database. After a few seconds the application will display an Address Book.
+
+The Address Book application is using the RDS database to store information.
+
+Test the web application by adding, editing and removing contacts.
+
+The data is being persisted to the database and is automatically replicating to the second Availability Zone.
+
+ 
+
+Lab Complete 

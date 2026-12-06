@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Assemble the concise cloud and systems portfolio deploy bundle."""
+"""Build the AWS re/Start lab library and its project documentation."""
 
 from __future__ import annotations
 
 import json
+import html
 import os
 import re
 import shutil
@@ -202,10 +203,87 @@ TASK_HEADING = re.compile(r"^(?:task|exercise|step|part)\s+\d+(?:\.\d+)*(?:\s*[:
 TASK_SERIES = re.compile(r"^(?:optional\s+challenge|challenge)(?:\b|\s*[:.-])", re.IGNORECASE)
 META_HEADING = re.compile(
     r"^(?:lab\s+overview|overview|objectives?|duration|estimated\s+completion\s+time|"
-    r"accessing\b.*|prerequisites?|before\s+you\s+begin|introduction|conclusion|"
+    r"accessing\b.*|aws\s+service\s+restrictions|launch\s+your\s+lab\s+environment|"
+    r"prerequisites?|before\s+you\s+begin|introduction|conclusion|"
     r"end\s+lab|lab\s+complete|lab\s+completed)$",
     re.IGNORECASE,
 )
+DROP_SECTION_TITLE = re.compile(
+    r"^(?:duration|estimated\s+completion\s+time|accessing\b.*|"
+    r"aws\s+service\s+restrictions|launch\s+your\s+lab\s+environment|"
+    r"end\s+lab|lab\s+complete(?:d)?)$",
+    re.IGNORECASE,
+)
+BOILERPLATE_PATTERNS = [
+    re.compile(r"^(?:note\s*:\s*)?all labs rely on previous courseware\b", re.IGNORECASE),
+    re.compile(r"^(?:this (?:lab|activity|challenge)\b|estimated completion time\b|approximately\s+\d+\s*(?:minutes?|hours?)\b|about\s+\d+\s*(?:minutes?|hours?)\b|around\s+\d+\s*(?:minutes?|hours?)\b).*\b\d+\s*(?:minutes?|hours?)\b", re.IGNORECASE),
+    re.compile(r"^in this lab environment, access to aws services and service actions might be restricted\b", re.IGNORECASE),
+    re.compile(r"\b(?:vocareum|labideurl|labidepassword)\b", re.IGNORECASE),
+    re.compile(r"\bstart lab panel\b|\blab status:\s*ready\b|\brestart the timer\b", re.IGNORECASE),
+    re.compile(r"^(?:tip\s*:\s*)?if you need more time to complete the lab\b", re.IGNORECASE),
+    re.compile(r"^at the top of (?:these )?instructions\b.*\bstart lab\b", re.IGNORECASE),
+    re.compile(r"^the aws management console opens\b|^the system automatically logs you in\b", re.IGNORECASE),
+    re.compile(r"^(?:(?:note|tip)\s*:\s*)?if a new browser tab does not open\b", re.IGNORECASE),
+    re.compile(r"^arrange the (?:aws )?management console tab\b", re.IGNORECASE),
+    re.compile(r"^to open the (?:aws )?management console\b", re.IGNORECASE),
+    re.compile(r"^to open the vscode ide\b|^the vscode ide opens\b", re.IGNORECASE),
+    re.compile(r"^in the vscode ide, open a terminal\b|^a terminal session opens\b", re.IGNORECASE),
+    re.compile(r"^to display the present working directory\b", re.IGNORECASE),
+    re.compile(r"^choose file\s*>\s*(?:new file|save as)\b|^this action creates an untitled file\b", re.IGNORECASE),
+    re.compile(r"^from the explorer panel.*(?:\.py file|python file).*(?:created|previous)\b", re.IGNORECASE),
+    re.compile(r"^windows users\s*:\s*(?:using ssh to connect|select here to skip ahead)\b", re.IGNORECASE),
+    re.compile(r"^these instructions are specifically for (?:windows|macos|mac|linux) users\b", re.IGNORECASE),
+    re.compile(r"^(?:windows|macos|mac|linux)(?:\s+and\s+linux)?\s+users\s*:?$", re.IGNORECASE),
+    re.compile(r"^select the details drop-down\b.*credentials window\b", re.IGNORECASE),
+    re.compile(r"^(?:select|click)\s+(?:the\s+)?download\s+(?:ppk|pem)\b|^make a note of the publicip\b", re.IGNORECASE),
+    re.compile(r"^then exit the details panel\b", re.IGNORECASE),
+    re.compile(r"^(?:download|open|configure)\s+putty\b", re.IGNORECASE),
+    re.compile(r"^type yes when prompted to allow the first connection\b", re.IGNORECASE),
+    re.compile(r"^because you are using a key pair for authentication\b", re.IGNORECASE),
+    re.compile(r"^open a terminal window, and change directory\b|^change the permissions on the key\b", re.IGNORECASE),
+    re.compile(r"^run the (?:below )?command\b.*replace\s+<public-ip>", re.IGNORECASE),
+    re.compile(r"^ssh -i\s+labsuser\.(?:pem|ppk)\b", re.IGNORECASE),
+]
+
+
+def strip_inline_markup(text: str) -> str:
+    text = html.unescape(text)
+    text = re.sub(r"(\*\*|__)(.*?)\1", r"\2", text, flags=re.DOTALL)
+    text = re.sub(r"`([^`]+)`", r"\1", text)
+    return text.replace("\u00a0", " ").replace("\u200b", "").strip()
+
+
+def is_boilerplate_paragraph(text: str) -> bool:
+    plain = strip_inline_markup(text)
+    lower = plain.casefold()
+    mentions_lab_duration = any(term in lower for term in ("this lab", "this activity", "this challenge", "estimated completion time"))
+    mentions_time = re.search(r"\b\d+\s*(?:minutes?|hours?)\b", lower)
+    if mentions_lab_duration and mentions_time:
+        return True
+    if re.match(r"^(?:windows|macos(?:\s+and\s+linux)?|mac|linux)\s+users\b", lower):
+        return True
+    if any(marker in lower for marker in ("start lab", "lab status", "vocareum", "labideurl", "labidepassword", "aws details", "aws service restrictions", "access to aws services and service actions might be restricted", "putty", "download pem", "download ppk", "labsuser.ppk", "labsuser.pem", "cd ~/downloads", "chmod 400 labsuser.pem")):
+        return True
+    return any(pattern.search(plain) for pattern in BOILERPLATE_PATTERNS)
+
+
+INLINE_BOILERPLATE_PATTERNS = [
+    re.compile(
+        r"\bat (?:the )?(?:top|upper[- ]right)(?: corner)? of (?:your screen )?(?:above )?(?:these )?instructions\b[^.!?]*\bchoose aws\b[^.!?]*[.!?]?",
+        re.IGNORECASE,
+    ),
+    re.compile(r"\bthe aws management console opens in a new (?:browser )?tab[.!?]?", re.IGNORECASE),
+    re.compile(r"\bthis opens the aws management console in a new (?:browser )?tab[.!?]?", re.IGNORECASE),
+    re.compile(r"\bthe system (?:will )?automatically (?:sign|log)s? you in[.!?]?", re.IGNORECASE),
+]
+
+
+def clean_instruction_paragraph(text: str) -> str:
+    cleaned = text
+    for pattern in INLINE_BOILERPLATE_PATTERNS:
+        cleaned = pattern.sub(" ", cleaned)
+    cleaned = re.sub(r"[ \t]{2,}", " ", cleaned)
+    return "" if is_boilerplate_paragraph(cleaned) else cleaned.strip()
 CODE_LINE = re.compile(
     r"^(?:\$\s|#\s|>>>|#!/|(?:sudo\s+)?(?:aws|ssh|chmod|chown|cd|cp|mv|mkdir|rmdir|"
     r"touch|vi|vim|nano|python(?:\d(?:\.\d)*)?|pip\d*|git|ping|curl|wget|ls|pwd|whoami|"
@@ -221,7 +299,7 @@ RESULT_HINT = re.compile(
 
 
 def classify_block(text: str) -> str:
-    stripped = text.strip()
+    stripped = strip_inline_markup(text)
     if re.match(r"^figure\s*:", stripped, re.IGNORECASE):
         return "figure"
     if re.match(r"^(?:note|tip|important|warning|caution)\s*:", stripped, re.IGNORECASE):
@@ -240,7 +318,13 @@ def parse_instruction(path: Path) -> list[dict]:
         text = raw.decode("utf-8-sig")
     except UnicodeDecodeError:
         text = raw.decode("cp1252", errors="replace")
+    text = html.unescape(text)
     text = text.replace("\r\n", "\n").replace("\r", "\n").replace("\f", "\n")
+    text = re.sub(
+        r"(?im)^\s*(?:(?:\*\*|__)?(?:duration|estimated\s+completion\s+time|aws\s+service\s+restrictions)(?:\*\*|__)?)\s*:?\s*$\n?",
+        "",
+        text,
+    )
     paragraphs = [part.strip() for part in re.split(r"\n\s*\n+", text) if part.strip()]
 
     sections = []
@@ -251,8 +335,11 @@ def parse_instruction(path: Path) -> list[dict]:
             sections.append(current.copy())
 
     for paragraph in paragraphs:
+        paragraph = clean_instruction_paragraph(paragraph)
+        if not paragraph:
+            continue
         lines = paragraph.splitlines()
-        first_line = lines[0].strip()
+        first_line = strip_inline_markup(lines[0])
         heading = None
         kind = None
         if TASK_HEADING.match(first_line):
@@ -263,7 +350,7 @@ def parse_instruction(path: Path) -> list[dict]:
             heading = first_line
             kind = "closing" if first_line.casefold() in {"conclusion", "end lab", "lab complete", "lab completed"} else "metadata"
 
-        remainder = "\n".join(lines[1:]).strip() if heading and len(lines) > 1 else ""
+        remainder = clean_instruction_paragraph("\n".join(lines[1:])) if heading and len(lines) > 1 else ""
         if heading:
             flush()
             current = {"title": heading, "kind": kind, "blocks": []}
@@ -274,7 +361,10 @@ def parse_instruction(path: Path) -> list[dict]:
         current["blocks"].append({"kind": classify_block(paragraph), "text": paragraph})
 
     flush()
-    return sections
+    return [
+        section for section in sections
+        if not DROP_SECTION_TITLE.match(strip_inline_markup(section["title"]))
+    ]
 
 
 def attach_screenshots(sections: list[dict], screenshots: list[dict]) -> list[dict]:
@@ -395,9 +485,6 @@ def make_manifest() -> dict:
                 ),
             )
             lab_name = category.name if lab_dir == category else lab_dir.name
-            instruction_records = [
-                {"name": path.name, "path": relative_posix(path)} for path in instructions
-            ]
             screenshot_records = []
             for path in screenshots:
                 displayed_path = relative_posix(path)
@@ -429,10 +516,7 @@ def make_manifest() -> dict:
                     }
                 )
             instruction_records = [
-                {
-                    "name": path.name,
-                    "path": REDACTED_INSTRUCTIONS.get(relative_posix(path), relative_posix(path)),
-                }
+                {"name": path.name}
                 for path in instructions
             ]
             sections = []
@@ -525,7 +609,7 @@ def assemble_site(manifest: dict) -> None:
             shutil.copy2(source, docs_output / name)
 
     for lab in manifest["labs"]:
-        for asset in lab["instructions"] + lab["screenshots"] + lab["scripts"]:
+        for asset in lab["screenshots"] + lab["scripts"]:
             source = ROOT.joinpath(*Path(asset["path"]).parts)
             destination = DIST.joinpath(*Path(asset["path"]).parts)
             destination.parent.mkdir(parents=True, exist_ok=True)
@@ -545,7 +629,7 @@ def main() -> None:
     )
     assemble_site(manifest)
     print(
-        "Built dist/ with all indexed labs, instruction files, screenshots, and project documentation."
+        "Built dist/ with the guided lab pages, screenshots, and project documentation."
     )
 
 

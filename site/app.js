@@ -31,29 +31,82 @@
     return anchor;
   };
 
-  function appendInstructionText(paragraph, text, kind) {
-    const prefixes = {
-      note: /^(?:note|tip|important|warning|caution)\s*:/i,
-      result: /^(?:result|expected result|expected output|verify|check|confirm|if successful|successfully|you should (?:now )?see|you will see|you now see)\b/i,
-      text: /^(?:(?:to\s+)?(?:click|choose|select|enter|type|run|use|open|create|configure|connect|launch|copy|paste|verify|check|confirm|attach|add|delete|view|install|start|stop|wait|download|upload|extract)(?:\s+[^.!?:;,\n]{0,64})?)/i,
-    };
-    const match = (prefixes[kind] || prefixes.text).exec(text);
-    if (!match) {
-      if (kind === "result") {
-        const label = document.createElement("strong");
-        label.className = "block-label";
-        label.textContent = "Result check: ";
-        paragraph.append(label, document.createTextNode(text));
+  function plainInstructionText(text) {
+    return text
+      .replace(/(\*\*|__)([\s\S]*?)\1/g, "$2")
+      .replace(/`([^`]+)`/g, "$1");
+  }
+
+  function appendTextWithBreaks(parent, text) {
+    text.split("\n").forEach((line, index) => {
+      if (index) parent.append(document.createElement("br"));
+      if (line) parent.append(document.createTextNode(line));
+    });
+  }
+
+  function appendInlineMarkup(parent, text) {
+    const markup = /(\*\*|__)([\s\S]*?)\1|`([^`]+)`/g;
+    let cursor = 0;
+    let match;
+    while ((match = markup.exec(text)) !== null) {
+      appendTextWithBreaks(parent, text.slice(cursor, match.index));
+      if (match[2] !== undefined) {
+        const emphasis = document.createElement("strong");
+        emphasis.textContent = match[2];
+        parent.append(emphasis);
       } else {
-        paragraph.textContent = text;
+        const inlineCode = document.createElement("code");
+        inlineCode.textContent = match[3];
+        parent.append(inlineCode);
+      }
+      cursor = match.index + match[0].length;
+    }
+    appendTextWithBreaks(parent, text.slice(cursor));
+  }
+
+  function appendInstructionText(paragraph, text, kind) {
+    const plain = plainInstructionText(text).trim();
+    if (kind === "result") {
+      const labelMatch = /^(result(?:\s+check)?|expected result|expected output)\s*:\s*/i.exec(plain);
+      const label = document.createElement("strong");
+      label.className = "block-label";
+      if (labelMatch) {
+        label.textContent = `${plain.slice(0, labelMatch[0].length).trim()} `;
+        paragraph.append(label);
+        appendInlineMarkup(paragraph, plain.slice(labelMatch[0].length));
+      } else {
+        label.textContent = "Result check: ";
+        paragraph.append(label);
+        appendInlineMarkup(paragraph, plain);
       }
       return;
     }
 
-    const emphasis = document.createElement("strong");
-    emphasis.className = kind === "result" ? "block-label" : "";
-    emphasis.textContent = match[0];
-    paragraph.append(emphasis, document.createTextNode(text.slice(match[0].length)));
+    if (kind === "note") {
+      const noteMatch = /^(note|tip|important|warning|caution)\s*:\s*/i.exec(plain);
+      if (noteMatch) {
+        const label = document.createElement("strong");
+        label.textContent = `${noteMatch[1]}: `;
+        paragraph.append(label);
+        appendInlineMarkup(paragraph, plain.slice(noteMatch[0].length));
+      } else {
+        appendInlineMarkup(paragraph, plain);
+      }
+      return;
+    }
+
+    const actionStart = /^(?:to\s+)?(?:click|choose|select|enter|type|run|use|open|create|configure|connect|launch|copy|paste|verify|check|confirm|attach|add|delete|view|install|start|stop|wait|download|upload|extract|save|write|print|execute)\b/i;
+    if (actionStart.test(plain)) {
+      const sentenceEnd = /[.!?](?=\s|$)/.exec(plain);
+      const end = sentenceEnd ? sentenceEnd.index + 1 : (plain.indexOf("\n") < 0 ? plain.length : plain.indexOf("\n"));
+      const emphasis = document.createElement("strong");
+      emphasis.textContent = plain.slice(0, end);
+      paragraph.append(emphasis);
+      appendInlineMarkup(paragraph, plain.slice(end));
+      return;
+    }
+
+    appendInlineMarkup(paragraph, text);
   }
 
   function renderEvidence(screenshot, lab) {
@@ -197,14 +250,6 @@
       lab.screenshots.forEach((screenshot) => contents.append(renderEvidence({ ...screenshot, caption: `Lab result: ${screenshot.name}` }, lab)));
     }
 
-    const sourceLinks = document.createElement("div");
-    sourceLinks.className = "original-source";
-    lab.instructions.forEach((file) => {
-      const link = makeLink(file.path, `Download original instructions: ${file.name}`, "source-download");
-      link.download = file.name;
-      sourceLinks.append(link);
-    });
-    contents.append(sourceLinks);
     guide.append(contents);
     return guide;
   }
@@ -246,7 +291,11 @@
       headingRow.append(titleWrap, count);
       article.append(headingRow);
 
-      article.append(renderGuide(lab));
+      const guide = renderGuide(lab);
+      guide.addEventListener("toggle", () => {
+        article.classList.toggle("lab-card-open", guide.open);
+      });
+      article.append(guide);
 
       list.append(article);
     });

@@ -49,21 +49,27 @@ input:focus, select:focus { border-color: var(--green-dark); outline: 2px solid 
 .result-count { padding: 0 0 9px; color: #728078; font-family: var(--mono); font-size: 9px; white-space: nowrap; }
 
 .lab-list { display: grid; gap: 13px; }
-.lab-card { overflow: hidden; border: 1px solid var(--line); background: rgba(255,255,255,.48); }
-.lab-heading { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 17px 20px 12px; }
+.lab-card { overflow: hidden; border: 1px solid #d5ddd3; border-radius: 4px; background: var(--white); box-shadow: 0 2px 5px rgba(27, 46, 34, .035); transition: border-color .16s ease, box-shadow .16s ease; }
+.lab-card-open { border-color: #9eae98; box-shadow: 0 4px 12px rgba(27, 46, 34, .07); }
+.lab-heading { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 17px 20px 12px; background: #fff; }
+.lab-card-open .lab-heading { background: #f4f7f0; }
 .lab-heading .eyebrow { margin-bottom: 5px; }
 .lab-heading h2 { margin: 0; color: var(--ink); font-size: 19px; font-weight: 700; line-height: 1.3; }
 .asset-count { flex: 0 0 auto; color: var(--muted); font-family: var(--mono); font-size: 9px; }
-.lab-guide { margin: 0 20px 17px; border-top: 1px solid var(--line); }
+.lab-guide { margin: 0 18px 16px; padding: 0 12px 8px; border-top: 1px solid #e4e9e1; background: #fcfcfa; }
+.lab-guide[open] { background: #fbfcf9; }
 .lab-guide > summary, .lesson-section > summary { position: relative; padding: 12px 28px 12px 0; color: var(--forest); cursor: pointer; font-size: 12px; font-weight: 700; list-style: none; }
 .lab-guide > summary::-webkit-details-marker, .lesson-section > summary::-webkit-details-marker { display: none; }
+.lab-guide > summary:focus-visible, .lesson-section > summary:focus-visible { outline: 2px solid var(--green-dark); outline-offset: 2px; }
 .lab-guide > summary::after, .lesson-section > summary::after { position: absolute; right: 5px; content: "+"; color: var(--green-dark); font-size: 17px; line-height: 1; }
 .lab-guide[open] > summary::after, .lesson-section[open] > summary::after { content: "−"; }
 .guide-sections { padding-bottom: 10px; }
-.lesson-section { margin: 0 0 8px; padding: 0 14px; border: 1px solid #e5e9e2; background: rgba(255,255,255,.76); }
-.lesson-section > summary { padding: 11px 24px 11px 0; color: #36483e; }
-.lesson-overview { background: #f7f9f5; }
-.lesson-task { border-left: 3px solid var(--green); }
+.lesson-section { margin: 0; padding: 0 12px; border: 0; border-top: 1px solid #e8ece6; background: transparent; }
+.lesson-section > summary { padding: 11px 24px 11px 0; color: #46564b; }
+.lesson-section[open] { background: #f7f9f5; }
+.lesson-section.lesson-task[open] { border-left: 2px solid #b6c99e; }
+.lesson-overview { background: transparent; }
+.lesson-task { border-left: 2px solid transparent; }
 .lesson-metadata, .lesson-closing { color: var(--muted); }
 .instruction-block { padding: 0 0 10px; }
 .instruction-block p { margin: 0 0 8px; color: #39463f; font-size: 13px; line-height: 1.7; overflow-wrap: anywhere; }
@@ -157,7 +163,7 @@ input:focus, select:focus { border-color: var(--green-dark); outline: 2px solid 
   .lab-heading { align-items: flex-start; flex-direction: column; gap: 5px; padding: 15px 15px 10px; }
   .lab-heading h2 { font-size: 17px; }
   .asset-count { font-size: 8px; }
-  .lab-guide { margin: 0 15px 13px; }
+  .lab-guide { margin: 0 13px 13px; }
   .lesson-section { padding: 0 10px; }
   .terminal-panes { grid-template-columns: 1fr; }
   .terminal-pane pre { max-height: 360px; font-size: 9px; }

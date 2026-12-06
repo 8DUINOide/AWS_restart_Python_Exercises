@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 420" role="img" aria-labelledby="title desc">
+  <title id="title">Segmented VPC network</title>
+  <desc id="desc">Internet traffic reaches a public subnet through an internet gateway. A bastion and NAT gateway provide controlled paths to a private application subnet. VPC Flow Logs support traffic troubleshooting.</desc>
+  <rect width="860" height="420" rx="18" fill="#f4f7fb"/>
+  <text x="36" y="42" fill="#0b1f3a" font-family="Arial, sans-serif" font-size="17" font-weight="700">AWS VPC · 10.0.0.0/16</text>
+  <rect x="150" y="68" width="674" height="270" rx="13" fill="#fff" stroke="#9ab0c8" stroke-width="2"/>
+  <text x="172" y="96" fill="#53677d" font-family="Arial, sans-serif" font-size="13" font-weight="700">VIRTUAL PRIVATE CLOUD</text>
+
+  <circle cx="61" cy="187" r="30" fill="#e4f5fc" stroke="#46b9e8" stroke-width="2"/>
+  <path d="M43 190c0-7 6-12 13-12 3-8 14-10 20-4 8 0 13 6 13 13 0 6-5 11-12 11H55c-7 0-12-3-12-8z" fill="#fff" stroke="#1476b8" stroke-width="2"/>
+  <text x="61" y="241" text-anchor="middle" fill="#0b1f3a" font-family="Arial, sans-serif" font-size="12" font-weight="700">Internet</text>
+
+  <rect x="178" y="132" width="116" height="58" rx="9" fill="#fff3df" stroke="#ff9900" stroke-width="2"/>
+  <text x="236" y="157" text-anchor="middle" fill="#0b1f3a" font-family="Arial, sans-serif" font-size="13" font-weight="700">Internet</text>
+  <text x="236" y="175" text-anchor="middle" fill="#0b1f3a" font-family="Arial, sans-serif" font-size="13" font-weight="700">gateway</text>
+  <path d="M92 187h76m0 0-10-7m10 7-10 7" fill="none" stroke="#1476b8" stroke-width="3"/>
+
+  <rect x="320" y="112" width="222" height="190" rx="11" fill="#fff8ed" stroke="#edc27e" stroke-width="2"/>
+  <text x="338" y="140" fill="#76501b" font-family="Arial, sans-serif" font-size="13" font-weight="700">PUBLIC SUBNET · 10.0.1.0/24</text>
+  <rect x="343" y="163" width="176" height="49" rx="8" fill="#fff" stroke="#d5dbdb"/>
+  <text x="431" y="193" text-anchor="middle" fill="#0b1f3a" font-family="Arial, sans-serif" font-size="13" font-weight="700">Bastion EC2</text>
+  <rect x="343" y="229" width="176" height="49" rx="8" fill="#fff" stroke="#d5dbdb"/>
+  <text x="431" y="259" text-anchor="middle" fill="#0b1f3a" font-family="Arial, sans-serif" font-size="13" font-weight="700">NAT gateway</text>
+
+  <rect x="574" y="112" width="222" height="190" rx="11" fill="#edf6fb" stroke="#9ecfe2" stroke-width="2"/>
+  <text x="592" y="140" fill="#1d6683" font-family="Arial, sans-serif" font-size="13" font-weight="700">PRIVATE SUBNET · 10.0.2.0/24</text>
+  <rect x="597" y="181" width="176" height="60" rx="8" fill="#fff" stroke="#d5dbdb"/>
+  <text x="685" y="207" text-anchor="middle" fill="#0b1f3a" font-family="Arial, sans-serif" font-size="13" font-weight="700">Application EC2</text>
+  <text x="685" y="226" text-anchor="middle" fill="#58677b" font-family="Arial, sans-serif" font-size="11">private address</text>
+
+  <path d="M294 161h25m0 0-8-7m8 7-8 7" fill="none" stroke="#1476b8" stroke-width="3"/>
+  <path d="M542 253h51m0 0-8-7m8 7-8 7" fill="none" stroke="#1476b8" stroke-width="3"/>
+  <path d="M542 187h20v-20h21" fill="none" stroke="#ff9900" stroke-width="2" stroke-dasharray="5 5"/>
+  <text x="570" y="179" text-anchor="middle" fill="#76501b" font-family="Arial, sans-serif" font-size="10">private egress</text>
+
+  <rect x="150" y="360" width="674" height="38" rx="9" fill="#0b1f3a"/>
+  <circle cx="173" cy="379" r="5" fill="#ff9900"/>
+  <text x="190" y="384" fill="#fff" font-family="Arial, sans-serif" font-size="12" font-weight="700">VPC Flow Logs · inspect accepted and rejected traffic</text>
+</svg>

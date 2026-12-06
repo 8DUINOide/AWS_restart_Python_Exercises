@@ -111,7 +111,7 @@ aws iam create-user --user-name awsS3user
 Create a login profile for the new user by using the following command:
 
 
-aws iam create-login-profile --user-name awsS3user --password Training123!
+aws iam create-login-profile --user-name awsS3user --password [REDACTED]
 Copy the AWS account number:
 
 In the AWS Management Console, choose the account VocLabsUser... drop down menu located at the top right of the screen.

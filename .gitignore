@@ -1,0 +1,15 @@
+dist/
+.cloud-showcase-build.json
+/docs/labs-manifest.json
+/site/data/labs-manifest.js
+/AWS restart_BATCH 31.jpg
+/site/assets/aws-restart-batch-31.jpg
+__pycache__/
+*.py[cod]
+/System Operations/168-[[]JAWS[]]-Activity - Install and Configure the AWS CLI/image (1).png
+/System Operations/168-[[]JAWS[]]-Activity - Install and Configure the AWS CLI/image (2).png
+/System Operations/168-[[]JAWS[]]-Activity - Install and Configure the AWS CLI/image (3).png
+/Servers/170-[[]JAWS[]]-Activity - Create a Website on S3/image.png
+/Servers/170-[[]JAWS[]]-Activity - Create a Website on S3/image (2).png
+/Servers/170-[[]JAWS[]]-Activity - Create a Website on S3/image (3).png
+/Servers/170-[[]JAWS[]]-Activity - Create a Website on S3/170-[[]JAWS[]]-Activity - Create a Website on S3.txt

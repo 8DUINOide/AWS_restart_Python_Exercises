@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Solutions to AWS re/Start lab and cloud project problems.">
+  <title>Troubleshooting — AWS re/Start</title>
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png">
+</head>
+<body data-page="troubleshooting">
+  <header class="site-header">
+    <a class="wordmark" href="./index.html"><span class="mark">A</span><span>AWS re/Start <small>Cloud showcase</small></span></a>
+    <nav aria-label="Main navigation"><a href="./index.html">Labs</a><a class="active" href="./troubleshooting.html">Troubleshooting</a><a href="./architecture.html">Architecture</a><a class="portfolio-link" href="https://8duinoide.github.io/portfolio/" target="_blank" rel="noopener">Back to portfolio ↗</a></nav>
+  </header>
+  <main class="page-main">
+    <section class="page-intro"><p class="eyebrow">THE FIX LOG</p><h1>What broke.<br><em>What fixed it.</em></h1><p>Known issues are separated from planning notes so future readers can tell what happened in a lab and what is a design constraint for the cloud project.</p></section>
+    <section class="issue-grid">
+      <article class="issue-card"><span class="card-index">01 / CLI</span><h2>Placeholder values in shell commands</h2><p><strong>Replace placeholders with real values.</strong> Angle-bracket examples such as <code>&lt;version-id&gt;</code> are explanatory; Bash treats them as syntax or redirection. Quote values such as <code>"null"</code>.</p></article>
+      <article class="issue-card"><span class="card-index">02 / S3</span><h2>Wrong bucket name or key prefix</h2><p><strong>Use the exact bucket name and inspect the object prefix.</strong> An unzip destination can add an extra nested folder such as <code>files/files/</code>.</p></article>
+      <article class="issue-card"><span class="card-index">03 / S3</span><h2>Version history and delete markers</h2><p><strong>Versioning cannot restore objects deleted before it was enabled.</strong> A delete marker is not an object version to download; inspect <code>Versions</code> and <code>DeleteMarkers</code> separately.</p></article>
+      <article class="issue-card"><span class="card-index">04 / EC2</span><h2>Snapshot request rate exceeded</h2><p><strong>Space out snapshot calls and use bounded backoff.</strong> Rapid repeated requests can exceed the per-volume rate limit.</p></article>
+      <article class="issue-card"><span class="card-index">05 / GIT</span><h2>Missing remote or unrelated history</h2><p><strong>Confirm the remote and branch before pushing.</strong> Back up local work before integrating unrelated histories, then inspect for generated files and nested repositories.</p></article>
+      <article class="issue-card"><span class="card-index">06 / GIT</span><h2>Nested Python project repository</h2><p><strong>Keep the nested repository separate until consolidation is intentional.</strong> Its Git metadata is excluded from the lab index.</p></article>
+      <article class="issue-card"><span class="card-index">07 / SITE</span><h2>Local browser blocked the index</h2><p><strong>Build the bundled index before opening the local page.</strong> The generated JavaScript manifest avoids a blocked <code>file://</code> fetch and resolves assets from the repository root.</p></article>
+      <article class="issue-card"><span class="card-index">08 / SITE</span><h2>Python launcher unavailable by alias</h2><p><strong>Run the build with <code>py -3</code>.</strong> The current PowerShell shell could not access <code>python.exe</code>.</p></article>
+    </section>
+    <section class="planning-note"><p class="eyebrow">PROJECT PLANNING NOTES · NOT LAB INCIDENTS</p><h2>Constraints caught before deployment</h2><ul><li><strong>The root user cannot be deleted:</strong> secure it with MFA, remove root access keys, and use federated access or IAM roles for routine work.</li><li><strong>Custom-domain HTTPS needs CloudFront:</strong> S3 website endpoints serve HTTP only.</li><li><strong>Use a domain you control:</strong> `cloudprojects.com` must be owned or controlled before its DNS can be configured.</li><li><strong>Budget alerts are not spending caps:</strong> AWS Budgets alerts can arrive late and do not stop charges.</li></ul></section>
+    <p class="kb-download"><a class="button button-dark" href="./docs/troubleshooting-kb.md">Read the complete troubleshooting guide ↗</a></p>
+  </main>
+  <footer class="site-footer"><a class="wordmark" href="./index.html"><span class="mark">A</span><span>AWS re/Start <small>Cloud showcase</small></span></a><span>Notes that grow with the project · <span data-year></span></span><a href="./README.md" data-repo-guide>Repository guide ↗</a></footer>
+  <script src="./app.js" defer></script>
+</body>
+</html>

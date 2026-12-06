@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Browse AWS re/Start lab instructions with screenshots, troubleshooting notes, and cloud architecture documentation by Al Francis Paz.">
+  <title>Lab Library — AWS re/Start</title>
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png">
+</head>
+<body data-page="labs">
+  <header class="site-header">
+    <a class="wordmark" href="./index.html" aria-label="AWS re/Start lab library">
+      <span class="mark">A</span>
+      <span>AWS re/Start<small>Cloud showcase</small></span>
+    </a>
+    <nav aria-label="Main navigation">
+      <a class="active" href="./index.html">Labs</a>
+      <a href="./troubleshooting.html">Troubleshooting</a>
+      <a href="./architecture.html">Architecture</a>
+      <a class="portfolio-link" href="https://8duinoide.github.io/portfolio/" target="_blank" rel="noopener">Back to portfolio <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="library-intro">
+      <p class="eyebrow">THE LAB LIBRARY</p>
+      <h1>Hands-on, <em>step by step.</em></h1>
+      <p>Browse hands-on work in <strong>AWS, Linux, networking, databases, and Python</strong>, with original instructions and screenshots placed alongside the related steps and results.</p>
+    </section>
+
+    <section class="filter-panel" aria-label="Find a lab">
+      <label class="filter-field search-field" for="lab-search">
+        <span class="eyebrow">SEARCH LABS</span>
+        <input id="lab-search" type="search" placeholder="Try ‘VPC’ or ‘Python’" autocomplete="off">
+      </label>
+      <label class="filter-field category-field" for="category-filter">
+        <span class="eyebrow">CATEGORY</span>
+        <select id="category-filter">
+          <option value="">All categories</option>
+        </select>
+      </label>
+      <span id="result-count" class="result-count" aria-live="polite">Loading labs…</span>
+    </section>
+
+    <section id="lab-list" class="lab-list" aria-live="polite" aria-label="Labs">
+      <p class="empty-state">Loading the lab index…</p>
+    </section>
+    <p class="library-note"><strong>Each lab includes its original instruction file and available screenshots.</strong> Select a lab and open its guided steps to see the related evidence.</p>
+  </main>
+
+  <footer class="site-footer">
+    <a class="wordmark" href="./index.html"><span class="mark">A</span><span>AWS re/Start<small>Cloud showcase</small></span></a>
+    <span>Lab archive · <span data-year></span></span>
+    <a href="./README.md" data-repo-guide>Repository guide <span aria-hidden="true">↗</span></a>
+  </footer>
+  <script src="./data/labs-manifest.js"></script>
+  <script src="./app.js" defer></script>
+</body>
+</html>
